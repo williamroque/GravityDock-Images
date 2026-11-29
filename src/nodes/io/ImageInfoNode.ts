@@ -12,7 +12,7 @@ export class ImageInfoNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Image', acceptsType: 'images:image' }
+        { name: 'Image', acceptsType: 'core:image' }
     ];
 
     readonly outputs: OutputDefinition[] = [

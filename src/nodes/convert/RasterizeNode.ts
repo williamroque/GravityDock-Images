@@ -197,7 +197,7 @@ export class RasterizeNode extends BaseNode {
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Image', outputType: 'images:image' },
+        { name: 'Image', outputType: 'core:image' },
         { name: 'Info', outputType: 'core:dataframe' }
     ];
 

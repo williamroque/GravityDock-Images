@@ -12,11 +12,11 @@ export class ColormapNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Image', acceptsType: 'images:image' }
+        { name: 'Image', acceptsType: 'core:image' }
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Image', outputType: 'images:image' }
+        { name: 'Image', outputType: 'core:image' }
     ];
 
     readonly properties: PropertyDefinition[] = [

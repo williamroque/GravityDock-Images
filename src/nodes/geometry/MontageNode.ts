@@ -12,11 +12,11 @@ export class MontageNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Images', acceptsType: 'images:image-array' }
+        { name: 'Images', acceptsType: 'core:image-array' }
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Image', outputType: 'images:image' },
+        { name: 'Image', outputType: 'core:image' },
         { name: 'Info', outputType: 'core:dataframe' }
     ];
 

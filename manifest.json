@@ -5,21 +5,6 @@
   "description": "Read, transform, analyze, compose, and export raster images and vector SVG graphics, including FITS.",
   "main": "dist/index.js",
   "permissions": ["fs:read", "fs:write"],
-  "ioTypes": [
-    {
-      "id": "images:image",
-      "label": "Image",
-      "color": "#f59e0b",
-      "compatibleWith": ["core:any", "core:data"]
-    },
-    {
-      "id": "images:image-array",
-      "label": "Image Array",
-      "elementType": "images:image",
-      "color": "#d97706",
-      "compatibleWith": ["core:any", "core:data", "core:array"]
-    }
-  ],
   "settings": [
     {
       "id": "maxPixels",

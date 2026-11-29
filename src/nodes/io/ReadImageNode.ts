@@ -22,8 +22,8 @@ export class ReadImageNode extends ExecuteNode {
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Image', outputType: 'images:image' },
-        { name: 'Frames', outputType: 'images:image-array' },
+        { name: 'Image', outputType: 'core:image' },
+        { name: 'Frames', outputType: 'core:image-array' },
         { name: 'Path', outputType: 'core:path' },
         { name: 'Info', outputType: 'core:dataframe' }
     ];

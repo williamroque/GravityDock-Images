@@ -11,12 +11,12 @@ export class ImageMathNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'A', acceptsType: 'images:image' },
-        { name: 'B', acceptsType: ['images:image', 'core:number'] }
+        { name: 'A', acceptsType: 'core:image' },
+        { name: 'B', acceptsType: ['core:image', 'core:number'] }
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Result', outputType: 'images:image' }
+        { name: 'Result', outputType: 'core:image' }
     ];
 
     readonly properties: PropertyDefinition[] = [

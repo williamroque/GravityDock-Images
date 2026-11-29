@@ -19,12 +19,12 @@ export class ComposeSvgNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'SVG', acceptsType: ['core:svg', 'svg', 'render', 'core:render', 'core:string', 'images:image'] }
+        { name: 'SVG', acceptsType: ['core:svg', 'svg', 'render', 'core:render', 'core:string', 'core:image'] }
     ];
 
     readonly dynamicInputs: DynamicInputDefinition = {
         baseName: 'SVG',
-        acceptsType: ['core:svg', 'svg', 'render', 'core:render', 'core:string', 'images:image'],
+        acceptsType: ['core:svg', 'svg', 'render', 'core:render', 'core:string', 'core:image'],
         preserveStaticInputs: true
     };
 

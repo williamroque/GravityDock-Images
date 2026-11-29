@@ -12,7 +12,7 @@ export class ShowImageNode extends RenderNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Image', acceptsType: ['images:image', 'images:image-array'] }
+        { name: 'Image', acceptsType: ['core:image', 'core:image-array'] }
     ];
 
     readonly outputs: OutputDefinition[] = [
@@ -83,15 +83,8 @@ export class ShowImageNode extends RenderNode {
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
-        let image = inputs['Image'];
-        if (Array.isArray(image)) {
-            const requested = Math.floor(Number(properties['frame']) || 0);
-            const index = Math.min(Math.max(requested, 0), image.length - 1);
-            image = image[index];
-        }
-        if (!isImage(image)) return {};
-
-        const content = renderImageSvg(image, {
+        const rawImage = inputs['Image'];
+        const renderOptions = {
             maxDim: Number(properties['maxDim']) || 1024,
             stretch: String(properties['stretch'] || 'linear') as StretchKind,
             interval: String(properties['interval'] || 'auto') as IntervalKind,
@@ -104,8 +97,18 @@ export class ShowImageNode extends RenderNode {
             gamma: Number(properties['gamma']) || 2.2,
             colormap: String(properties['colormap'] || 'greys') as any,
             invertColormap: Boolean(properties['invertColormap'])
-        });
+        };
 
+        if (Array.isArray(rawImage)) {
+            const renders = rawImage
+                .filter(isImage)
+                .map((img) => ({ type: 'core:svg', content: renderImageSvg(img, renderOptions) }));
+            return { Render: renders };
+        }
+
+        if (!isImage(rawImage)) return {};
+
+        const content = renderImageSvg(rawImage, renderOptions);
         const renderData = { type: 'core:svg', content };
         return { Render: renderData, ...renderData };
     }

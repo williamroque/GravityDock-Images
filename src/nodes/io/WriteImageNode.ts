@@ -14,7 +14,7 @@ export class WriteImageNode extends ExecuteNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Image', acceptsType: 'images:image' },
+        { name: 'Image', acceptsType: 'core:image' },
         { name: 'Path', acceptsType: ['core:path', 'core:string'] }
     ];
 
