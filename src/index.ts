@@ -27,6 +27,7 @@ import { ImageToSvgNode } from './nodes/svg/ImageToSvgNode';
 import { ComposeSvgNode } from './nodes/svg/ComposeSvgNode';
 import { TransformSvgNode } from './nodes/svg/TransformSvgNode';
 import { RenderSvgNode } from './nodes/svg/RenderSvgNode';
+import { QrCodeNode } from './nodes/svg/QrCodeNode';
 
 import { ImageThemeSections } from './themes';
 
@@ -60,7 +61,8 @@ const nodes = [
     new ImageToSvgNode(),
     new ComposeSvgNode(),
     new TransformSvgNode(),
-    new RenderSvgNode()
+    new RenderSvgNode(),
+    new QrCodeNode()
 ];
 
 const serializableNodes = nodes.map(n => ({

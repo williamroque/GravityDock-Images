@@ -18,6 +18,7 @@
   "dependencies": {
     "fast-png": "^8.0.0",
     "fflate": "^0.8.2",
-    "fitsjs-ng": "^1.0.2"
+    "fitsjs-ng": "^1.0.2",
+    "uqr": "^0.1.3"
   }
 }
