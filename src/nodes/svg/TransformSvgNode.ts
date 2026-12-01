@@ -44,7 +44,7 @@ export class TransformSvgNode extends BaseNode {
                 { label: 'Stretch (none)', value: 'none' }
             ]
         },
-        { name: 'backgroundColor', label: 'Background color', type: 'string', defaultValue: 'transparent' },
+        { name: 'backgroundColor', label: 'Background color', type: 'style', styleType: 'color', category: 'style', defaultValue: '#ffffff' },
         { name: 'resolveThemeVars', label: 'Resolve theme CSS variables', type: 'boolean', defaultValue: false }
     ];
 

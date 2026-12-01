@@ -62,7 +62,7 @@ export class ComposeSvgNode extends BaseNode {
             ]
         },
         { name: 'padding', label: 'Padding (px)', type: 'number', defaultValue: 0, min: 0 },
-        { name: 'backgroundColor', label: 'Background color', type: 'string', defaultValue: 'transparent' }
+        { name: 'backgroundColor', label: 'Background color', type: 'style', styleType: 'color', category: 'style', defaultValue: '#ffffff' }
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {

@@ -4,8 +4,10 @@ import { ImagesCategory } from '../../categories';
 import {
     extractSvgString,
     parseBackgroundColor,
+    parseLength,
     parseSvgDocument,
     resolveCssVarsInSvg,
+    resolveDimensions,
     serializeSvgDocument
 } from '../../svg/svgUtils';
 
@@ -24,7 +26,7 @@ export class RenderSvgNode extends RenderNode {
     ];
 
     readonly properties: PropertyDefinition[] = [
-        { name: 'backgroundColor', label: 'Background color', type: 'string', defaultValue: 'transparent' },
+        { name: 'backgroundColor', label: 'Background color', type: 'style', styleType: 'color', category: 'style', defaultValue: '#ffffff' },
         {
             name: 'fit',
             label: 'Fit mode',
@@ -63,6 +65,14 @@ export class RenderSvgNode extends RenderNode {
 
         try {
             const { doc, svgEl } = parseSvgDocument(svgString);
+
+            const { width, height } = resolveDimensions(svgEl);
+            if (parseLength(svgEl.getAttribute('width')) === null) {
+                svgEl.setAttribute('width', String(width));
+            }
+            if (parseLength(svgEl.getAttribute('height')) === null) {
+                svgEl.setAttribute('height', String(height));
+            }
 
             if (properties['resolveThemeVars']) {
                 resolveCssVarsInSvg(svgEl);

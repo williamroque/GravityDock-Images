@@ -166,10 +166,29 @@ export async function extractSvgString(raw: unknown): Promise<string | null> {
 
 export function parseSvgDocument(svgString: string): { doc: Document; svgEl: Element } {
     const parser = new DOMParser();
-    const doc = parser.parseFromString(svgString, 'image/svg+xml');
-    const parserError = doc.querySelector('parsererror');
+    const cleaned = svgString.replace(/^\uFEFF/, '').trim();
+
+    let doc = parser.parseFromString(cleaned, 'image/svg+xml');
+    let parserError = doc.querySelector('parsererror');
+
     if (parserError) {
-        throw new Error(`SVG parse error: ${parserError.textContent}`);
+        const match = cleaned.match(/<svg[\s\S]*<\/svg>/i);
+        const snippet = match ? match[0] : cleaned;
+        const withNs =
+            snippet.includes('xlink:') && !snippet.includes('xmlns:xlink')
+                ? snippet.replace(/<svg\b/i, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"')
+                : snippet;
+        doc = parser.parseFromString(withNs, 'image/svg+xml');
+        parserError = doc.querySelector('parsererror');
+
+        if (parserError) {
+            const htmlDoc = parser.parseFromString(withNs, 'text/html');
+            const htmlSvg = htmlDoc.querySelector('svg');
+            if (!htmlSvg) {
+                throw new Error(`SVG parse error: ${parserError.textContent}`);
+            }
+            doc = htmlDoc;
+        }
     }
 
     let svgEl = doc.documentElement;

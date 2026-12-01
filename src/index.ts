@@ -25,6 +25,7 @@ import { WriteSvgNode } from './nodes/svg/WriteSvgNode';
 import { SvgInfoNode } from './nodes/svg/SvgInfoNode';
 import { ImageToSvgNode } from './nodes/svg/ImageToSvgNode';
 import { ComposeSvgNode } from './nodes/svg/ComposeSvgNode';
+import { CropSvgNode } from './nodes/svg/CropSvgNode';
 import { TransformSvgNode } from './nodes/svg/TransformSvgNode';
 import { RenderSvgNode } from './nodes/svg/RenderSvgNode';
 import { QrCodeNode } from './nodes/svg/QrCodeNode';
@@ -60,6 +61,7 @@ const nodes = [
     new SvgInfoNode(),
     new ImageToSvgNode(),
     new ComposeSvgNode(),
+    new CropSvgNode(),
     new TransformSvgNode(),
     new RenderSvgNode(),
     new QrCodeNode()

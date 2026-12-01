@@ -34,13 +34,14 @@ export class ReadSvgNode extends ExecuteNode {
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
-        const path = (inputs['Path'] as string) || (properties['filePath'] as string);
-        if (!path) return {};
+        const rawPath = (inputs['Path'] as string) || (properties['filePath'] as string);
+        if (!rawPath) return {};
+        const path = String(rawPath).trim().replace(/^['"]|['"]$/g, '').replace(/^file:\/\//, '');
 
         try {
             const bytes = await readBytes(path);
             const content = new TextDecoder('utf-8').decode(bytes);
-            if (!content.includes('<svg')) {
+            if (!/<svg[\s>]/i.test(content)) {
                 throw new Error('File does not appear to contain valid SVG markup.');
             }
 
