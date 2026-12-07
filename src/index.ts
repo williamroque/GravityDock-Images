@@ -85,6 +85,9 @@ gravityDock.registerNodes(serializableNodes);
 gravityDock.registerThemeSections(ImageThemeSections);
 
 gravityDock.onEvaluateNode(async ({ typeId, inputs, properties }) => {
+    if (typeId === 'images.__resolveRef') {
+        return { Image: unwrapInputs(inputs?.Image) };
+    }
     const node = nodes.find(n => n.typeId === typeId);
     if (!node) {
         throw new Error(`Unknown node type: ${typeId}`);
