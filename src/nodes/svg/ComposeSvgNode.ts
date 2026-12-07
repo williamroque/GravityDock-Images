@@ -12,6 +12,26 @@ interface SvgItem {
     innerHtml: string;
 }
 
+const ALIGNMENT_AXES: Record<string, { h: 'start' | 'center' | 'end'; v: 'start' | 'center' | 'end' }> = {
+    start: { h: 'start', v: 'start' },
+    center: { h: 'center', v: 'center' },
+    end: { h: 'end', v: 'end' },
+    nw: { h: 'start', v: 'start' },
+    n: { h: 'center', v: 'start' },
+    ne: { h: 'end', v: 'start' },
+    w: { h: 'start', v: 'center' },
+    e: { h: 'end', v: 'center' },
+    sw: { h: 'start', v: 'end' },
+    s: { h: 'center', v: 'end' },
+    se: { h: 'end', v: 'end' }
+};
+
+function alignOffset(available: number, size: number, axis: 'start' | 'center' | 'end'): number {
+    if (axis === 'center') return (available - size) / 2;
+    if (axis === 'end') return available - size;
+    return 0;
+}
+
 export class ComposeSvgNode extends BaseNode {
     readonly typeId = 'images.compose-svg';
     readonly displayName = 'Compose SVG';
@@ -58,7 +78,15 @@ export class ComposeSvgNode extends BaseNode {
             options: [
                 { label: 'Start / Top', value: 'start' },
                 { label: 'Center', value: 'center' },
-                { label: 'End / Bottom', value: 'end' }
+                { label: 'End / Bottom', value: 'end' },
+                { label: 'NW (Top-Left)', value: 'nw' },
+                { label: 'N (Top-Center)', value: 'n' },
+                { label: 'NE (Top-Right)', value: 'ne' },
+                { label: 'W (Middle-Left)', value: 'w' },
+                { label: 'E (Middle-Right)', value: 'e' },
+                { label: 'SW (Bottom-Left)', value: 'sw' },
+                { label: 'S (Bottom-Center)', value: 's' },
+                { label: 'SE (Bottom-Right)', value: 'se' }
             ]
         },
         { name: 'padding', label: 'Padding (px)', type: 'number', defaultValue: 0, min: 0 },
@@ -116,6 +144,7 @@ export class ComposeSvgNode extends BaseNode {
         const pad = Math.max(0, Number(properties['padding']) || 0);
         const gap = Math.max(0, Number(properties['gap']) || 0);
         const align = String(properties['alignment'] || 'center');
+        const { h: alignH, v: alignV } = ALIGNMENT_AXES[align] || ALIGNMENT_AXES.center;
 
         let canvasW = 0;
         let canvasH = 0;
@@ -128,15 +157,8 @@ export class ComposeSvgNode extends BaseNode {
             canvasH = maxH + pad * 2;
 
             for (const item of items) {
-                let x = pad;
-                let y = pad;
-                if (align === 'center') {
-                    x = pad + (maxW - item.width) / 2;
-                    y = pad + (maxH - item.height) / 2;
-                } else if (align === 'end') {
-                    x = pad + (maxW - item.width);
-                    y = pad + (maxH - item.height);
-                }
+                const x = pad + alignOffset(maxW, item.width, alignH);
+                const y = pad + alignOffset(maxH, item.height, alignV);
                 placed.push({ x, y, item });
             }
         } else if (mode === 'horizontal') {
@@ -147,12 +169,7 @@ export class ComposeSvgNode extends BaseNode {
 
             let currentX = pad;
             for (const item of items) {
-                let y = pad;
-                if (align === 'center') {
-                    y = pad + (maxH - item.height) / 2;
-                } else if (align === 'end') {
-                    y = pad + (maxH - item.height);
-                }
+                const y = pad + alignOffset(maxH, item.height, alignV);
                 placed.push({ x: currentX, y, item });
                 currentX += item.width + gap;
             }
@@ -164,12 +181,7 @@ export class ComposeSvgNode extends BaseNode {
 
             let currentY = pad;
             for (const item of items) {
-                let x = pad;
-                if (align === 'center') {
-                    x = pad + (maxW - item.width) / 2;
-                } else if (align === 'end') {
-                    x = pad + (maxW - item.width);
-                }
+                const x = pad + alignOffset(maxW, item.width, alignH);
                 placed.push({ x, y: currentY, item });
                 currentY += item.height + gap;
             }
@@ -204,15 +216,8 @@ export class ComposeSvgNode extends BaseNode {
                 const c = i % cols;
                 const r = Math.floor(i / cols);
                 const item = items[i];
-                let x = colX[c];
-                let y = rowY[r];
-                if (align === 'center') {
-                    x += (colWidths[c] - item.width) / 2;
-                    y += (rowHeights[r] - item.height) / 2;
-                } else if (align === 'end') {
-                    x += colWidths[c] - item.width;
-                    y += rowHeights[r] - item.height;
-                }
+                const x = colX[c] + alignOffset(colWidths[c], item.width, alignH);
+                const y = rowY[r] + alignOffset(rowHeights[r], item.height, alignV);
                 placed.push({ x, y, item });
             }
         }
