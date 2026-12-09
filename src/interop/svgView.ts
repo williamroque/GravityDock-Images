@@ -7,6 +7,21 @@ import { toBase64 } from './base64';
 
 export type ImageRenderingMode = 'auto' | 'pixelated' | 'crisp-edges';
 
+export interface ImagePreviewData {
+    type: 'core:image-preview';
+    pngBase64: string;
+    displayWidth: number;
+    displayHeight: number;
+    sourceWidth: number;
+    sourceHeight: number;
+    model: TRImage['model'];
+    dtype: TRImage['dtype'];
+    rendering: ImageRenderingMode;
+    interval: [number, number];
+    stretch: string;
+    colormap?: string;
+}
+
 export interface DisplayOptions {
     maxDim: number;
     stretch: StretchKind;
@@ -61,7 +76,10 @@ function downsample(image: TRImage, maxDim: number): Downsampled {
     return { data: out, width: dw, height: dh };
 }
 
-export function renderImagePng(image: TRImage, options: DisplayOptions): { png: Uint8Array; width: number; height: number } {
+function renderImagePngInternal(
+    image: TRImage,
+    options: DisplayOptions
+): { png: Uint8Array; width: number; height: number; interval: [number, number] } {
     const [lo, hi] = resolveInterval(image, options.interval, options.intervalOptions);
     const span = hi - lo;
     const fn = stretchFn(options.stretch, options.gamma);
@@ -113,7 +131,31 @@ export function renderImagePng(image: TRImage, options: DisplayOptions): { png: 
         }
     }
 
-    return { png: encodeRawPng(src.width, src.height, outChannels, out), width: src.width, height: src.height };
+    return { png: encodeRawPng(src.width, src.height, outChannels, out), width: src.width, height: src.height, interval: [lo, hi] };
+}
+
+export function renderImagePng(image: TRImage, options: DisplayOptions): { png: Uint8Array; width: number; height: number } {
+    const { png, width, height } = renderImagePngInternal(image, options);
+    return { png, width, height };
+}
+
+export function renderImagePreview(image: TRImage, options: DisplayOptions): ImagePreviewData {
+    const { png, width, height, interval } = renderImagePngInternal(image, options);
+    const color = modelIsColor(image.model);
+    return {
+        type: 'core:image-preview',
+        pngBase64: toBase64(png),
+        displayWidth: width,
+        displayHeight: height,
+        sourceWidth: image.width,
+        sourceHeight: image.height,
+        model: image.model,
+        dtype: image.dtype,
+        rendering: options.rendering ?? 'auto',
+        interval,
+        stretch: options.stretch,
+        colormap: !color ? options.colormap : undefined
+    };
 }
 
 export function renderImageSvg(image: TRImage, options: DisplayOptions): string {

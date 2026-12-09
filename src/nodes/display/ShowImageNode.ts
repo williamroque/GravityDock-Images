@@ -2,7 +2,7 @@ import { RenderNode } from '@gravitydock/types';
 import type { InputDefinition, OutputDefinition, PropertyDefinition } from '@gravitydock/types';
 import { ImagesCategory } from '../../categories';
 import type { IntervalKind, StretchKind } from '../../core/scale';
-import { renderImageSvg } from '../../interop/svgView';
+import { renderImagePreview } from '../../interop/svgView';
 import { isImage } from '../../model/image';
 
 export class ShowImageNode extends RenderNode {
@@ -115,14 +115,13 @@ export class ShowImageNode extends RenderNode {
         if (Array.isArray(rawImage)) {
             const renders = rawImage
                 .filter(isImage)
-                .map((img) => ({ type: 'core:svg', content: renderImageSvg(img, renderOptions) }));
+                .map((img) => renderImagePreview(img, renderOptions));
             return { Render: renders };
         }
 
         if (!isImage(rawImage)) return {};
 
-        const content = renderImageSvg(rawImage, renderOptions);
-        const renderData = { type: 'core:svg', content };
+        const renderData = renderImagePreview(rawImage, renderOptions);
         return { Render: renderData, ...renderData };
     }
 }
