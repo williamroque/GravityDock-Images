@@ -1,7 +1,7 @@
 import { rangeOf, type TRImage } from '../model/image';
 import { finiteMinMax, sampleFinite } from './pixels';
 
-export type StretchKind = 'linear' | 'sqrt' | 'log' | 'asinh' | 'gamma';
+export type StretchKind = 'linear' | 'sqrt' | 'log' | 'asinh' | 'gamma' | 'soft-knee' | 'smoothstep';
 export type IntervalKind = 'auto' | 'minmax' | 'percentile' | 'manual';
 
 export interface IntervalOptions {
@@ -11,12 +11,43 @@ export interface IntervalOptions {
     pHigh?: number;
 }
 
-export function stretchFn(kind: StretchKind, gamma = 2.2): (t: number) => number {
+export interface StretchOptions {
+    gamma?: number;
+    asinhQ?: number;
+    knee?: number;
+    roll?: number;
+    blackpoint?: number;
+}
+
+export function stretchFn(kind: StretchKind, gammaOrOptions: number | StretchOptions = 2.2): (t: number) => number {
+    const opts: StretchOptions = typeof gammaOrOptions === 'number'
+        ? { gamma: gammaOrOptions }
+        : gammaOrOptions;
+    const gamma = opts.gamma || 2.2;
+    const q = Math.max(1e-6, opts.asinhQ ?? 10);
+    const knee = Math.max(0, Math.min(1, opts.knee ?? 0.6));
+    const roll = Math.max(1e-6, opts.roll ?? 0.25);
+    const blackpoint = Math.max(0, Math.min(1, opts.blackpoint ?? 0.02));
+
     switch (kind) {
         case 'sqrt': return (t) => Math.sqrt(t);
         case 'log': return (t) => Math.log1p(1000 * t) / Math.log1p(1000);
-        case 'asinh': return (t) => Math.asinh(10 * t) / Math.asinh(10);
+        case 'asinh': {
+            const denom = Math.asinh(q);
+            return (t) => Math.asinh(q * t) / denom;
+        }
         case 'gamma': return (t) => Math.pow(t, 1 / gamma);
+        case 'soft-knee': return (t) => {
+            if (t <= knee) return t;
+            const u = (t - knee) / roll;
+            const y = knee + roll * (1 - 1 / (1 + u));
+            return y < 0 ? 0 : y > 1 ? 1 : y;
+        };
+        case 'smoothstep': return (t) => {
+            const u = (t - blackpoint) / roll;
+            const c = u < 0 ? 0 : u > 1 ? 1 : u;
+            return c * c * (3 - 2 * c);
+        };
         default: return (t) => t;
     }
 }

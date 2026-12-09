@@ -7,10 +7,13 @@ import { ReadImageNode } from './nodes/io/ReadImageNode';
 import { WriteImageNode } from './nodes/io/WriteImageNode';
 import { ImageInfoNode } from './nodes/io/ImageInfoNode';
 import { ShowImageNode } from './nodes/display/ShowImageNode';
+import { AnnotateImageNode } from './nodes/display/AnnotateImageNode';
 import { ConvertTypeNode } from './nodes/convert/ConvertTypeNode';
 import { ToGrayscaleNode } from './nodes/convert/ToGrayscaleNode';
+import { ComposeRGBNode } from './nodes/convert/ComposeRGBNode';
 import { RasterizeNode } from './nodes/convert/RasterizeNode';
 import { StretchNode } from './nodes/tone/StretchNode';
+import { CLAHENode } from './nodes/tone/CLAHENode';
 import { ColormapNode } from './nodes/tone/ColormapNode';
 import { CropNode } from './nodes/geometry/CropNode';
 import { ResizeNode } from './nodes/geometry/ResizeNode';
@@ -43,10 +46,13 @@ const nodes = [
     new WriteImageNode(),
     new ImageInfoNode(),
     new ShowImageNode(),
+    new AnnotateImageNode(),
     new ConvertTypeNode(),
     new ToGrayscaleNode(),
+    new ComposeRGBNode(),
     new RasterizeNode(),
     new StretchNode(),
+    new CLAHENode(),
     new ColormapNode(),
     new CropNode(),
     new ResizeNode(),
