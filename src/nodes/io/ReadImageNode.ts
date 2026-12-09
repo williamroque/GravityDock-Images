@@ -5,6 +5,7 @@ import { decodeFile } from '../../codecs/registry';
 import { errorTable, recordToTable } from '../../interop/dataframe';
 import { readBytes } from '../../io/files';
 import { describeImage } from '../../model/image';
+import { initRuntime } from '../../runtime';
 
 const IMAGE_EXTENSIONS = [
     'png', 'jpg', 'jpeg', 'jpe', 'jfif', 'webp', 'gif', 'bmp', 'avif',
@@ -57,6 +58,7 @@ export class ReadImageNode extends ExecuteNode {
     }
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
+        await initRuntime();
         const rawPath = inputs['Path'] ?? properties['filePath'];
         if (!rawPath) return {};
 

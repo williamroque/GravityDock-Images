@@ -86,8 +86,8 @@ function finalizeDecoded(decoded: DecodedFile, codecId: string, notes: string[],
     return decoded;
 }
 
-async function tryNativeRecovery(
-    data: Uint8Array,
+export async function tryNativeRecovery(
+    data: Uint8Array | null,
     path: string | undefined,
     formatHint: string
 ): Promise<DecodedFile | null> {
@@ -95,11 +95,20 @@ async function tryNativeRecovery(
     const pngBytes = await decodeNativeImage(data, { path, extension: ext });
     if (!pngBytes) return null;
 
+    const is16BitPng = pngBytes.length >= 25 && pngBytes[24] === 16;
     let decoded: DecodedFile;
-    try {
-        decoded = decodePng(pngBytes);
-    } catch {
-        decoded = await decodeWithBrowser(pngBytes, 'image/png', formatHint);
+    if (is16BitPng) {
+        try {
+            decoded = decodePng(pngBytes);
+        } catch {
+            decoded = await decodeWithBrowser(pngBytes, 'image/png', formatHint);
+        }
+    } else {
+        try {
+            decoded = await decodeWithBrowser(pngBytes, 'image/png', formatHint);
+        } catch {
+            decoded = decodePng(pngBytes);
+        }
     }
     for (const image of decoded.images) {
         image.meta.source = { ...image.meta.source, format: formatHint };
@@ -129,20 +138,8 @@ export async function decodeFile(bytes: Uint8Array, options: DecodeOptions = {})
         }
     }
 
-    let codec = detectCodec(data, path);
-    let stripped = false;
-
-    if (!codec) {
-        const found = stripLeadingGarbage(data);
-        if (found) {
-            data = found.bytes;
-            codec = getCodec(found.codecId);
-            stripped = true;
-            notes.push(`Skipped ${found.offset} leading garbage bytes`);
-            recoveryMethod = recoveryMethod ?? 'strip-leading-garbage';
-        }
-    }
-
+    const codec = detectCodec(data, path);
+    const formatHint = codec?.id ?? (path ? extensionOf(path) : '') ?? 'unknown';
     let primaryError: unknown;
 
     if (codec) {
@@ -153,33 +150,42 @@ export async function decodeFile(bytes: Uint8Array, options: DecodeOptions = {})
             primaryError = err;
             console.warn(`Primary ${codec.label} decoder failed, trying recovery fallbacks:`, err);
         }
+    } else {
+        try {
+            const nativeDecoded = await tryNativeRecovery(data, path, formatHint || 'unknown');
+            if (nativeDecoded) {
+                notes.push('Decoded image via native host decoder');
+                return finalizeDecoded(nativeDecoded, formatHint || 'native', notes, 'native');
+            }
+        } catch {
+            // Continue to garbage-stripping and browser recovery
+        }
     }
 
-    if (!stripped) {
-        const found = stripLeadingGarbage(data);
-        if (found) {
-            const embeddedCodec = getCodec(found.codecId);
-            if (embeddedCodec) {
-                try {
-                    const decoded = await embeddedCodec.decode(found.bytes, { ...options, path });
-                    notes.push(`Skipped ${found.offset} leading garbage bytes`);
-                    return finalizeDecoded(decoded, embeddedCodec.id, notes, 'strip-leading-garbage');
-                } catch {
-                    // Continue to native and generic browser recovery
-                }
+    const found = stripLeadingGarbage(data);
+    if (found) {
+        const embeddedCodec = getCodec(found.codecId);
+        if (embeddedCodec) {
+            try {
+                const decoded = await embeddedCodec.decode(found.bytes, { ...options, path });
+                notes.push(`Skipped ${found.offset} leading garbage bytes`);
+                return finalizeDecoded(decoded, embeddedCodec.id, notes, recoveryMethod ?? 'strip-leading-garbage');
+            } catch {
+                // Continue to remaining fallbacks
             }
         }
     }
 
-    const formatHint = codec?.id ?? (path ? extensionOf(path) : '') ?? 'unknown';
-    try {
-        const nativeDecoded = await tryNativeRecovery(data, path, formatHint || 'unknown');
-        if (nativeDecoded) {
-            notes.push('Recovered image via native host decoder');
-            return finalizeDecoded(nativeDecoded, codec?.id ?? (formatHint || 'native'), notes, 'native');
+    if (codec) {
+        try {
+            const nativeDecoded = await tryNativeRecovery(data, path, formatHint || 'unknown');
+            if (nativeDecoded) {
+                notes.push('Recovered image via native host decoder');
+                return finalizeDecoded(nativeDecoded, codec.id, notes, 'native');
+            }
+        } catch {
+            // Continue to generic browser fallback
         }
-    } catch {
-        // Continue to generic browser fallback
     }
 
     try {

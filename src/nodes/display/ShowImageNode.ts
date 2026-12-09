@@ -78,14 +78,26 @@ export class ShowImageNode extends RenderNode {
             type: 'boolean',
             defaultValue: false
         },
-        { name: 'maxDim', label: 'Max display size (px)', type: 'number', defaultValue: 1024, min: 64, step: 64 },
+        { name: 'maxDim', label: 'Max display size (px, 0 = full)', type: 'number', defaultValue: 2048, min: 0, step: 256 },
+        {
+            name: 'rendering',
+            label: 'Pixel rendering',
+            type: 'select',
+            defaultValue: 'auto',
+            options: [
+                { label: 'Smooth (auto)', value: 'auto' },
+                { label: 'Pixelated (sharp / pixel art)', value: 'pixelated' },
+                { label: 'Crisp edges', value: 'crisp-edges' }
+            ]
+        },
         { name: 'frame', label: 'Frame / Index', type: 'number', defaultValue: 0, min: 0, step: 1 }
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
         const rawImage = inputs['Image'];
+        const rawMaxDim = Number(properties['maxDim']);
         const renderOptions = {
-            maxDim: Number(properties['maxDim']) || 1024,
+            maxDim: Number.isFinite(rawMaxDim) ? (rawMaxDim <= 0 ? 0 : rawMaxDim) : 2048,
             stretch: String(properties['stretch'] || 'linear') as StretchKind,
             interval: String(properties['interval'] || 'auto') as IntervalKind,
             intervalOptions: {
@@ -96,7 +108,8 @@ export class ShowImageNode extends RenderNode {
             },
             gamma: Number(properties['gamma']) || 2.2,
             colormap: String(properties['colormap'] || 'greys') as any,
-            invertColormap: Boolean(properties['invertColormap'])
+            invertColormap: Boolean(properties['invertColormap']),
+            rendering: String(properties['rendering'] || 'auto') as 'auto' | 'pixelated' | 'crisp-edges'
         };
 
         if (Array.isArray(rawImage)) {

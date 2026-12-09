@@ -5,6 +5,8 @@ import { getColormapLut, type ColormapName } from '../core/colormap';
 import { encodeRawPng } from '../codecs/png';
 import { toBase64 } from './base64';
 
+export type ImageRenderingMode = 'auto' | 'pixelated' | 'crisp-edges';
+
 export interface DisplayOptions {
     maxDim: number;
     stretch: StretchKind;
@@ -13,6 +15,7 @@ export interface DisplayOptions {
     gamma?: number;
     colormap?: ColormapName;
     invertColormap?: boolean;
+    rendering?: ImageRenderingMode;
 }
 
 interface Downsampled {
@@ -23,28 +26,38 @@ interface Downsampled {
 
 function downsample(image: TRImage, maxDim: number): Downsampled {
     const { width, height, channels, data } = image;
-    const factor = Math.ceil(Math.max(width, height) / maxDim);
-    if (factor <= 1) return { data, width, height };
+    if (maxDim <= 0 || !Number.isFinite(maxDim)) return { data, width, height };
+    const longest = Math.max(width, height);
+    if (longest <= maxDim) return { data, width, height };
 
-    const dw = Math.ceil(width / factor);
-    const dh = Math.ceil(height / factor);
-    const sums = new Float64Array(dw * dh * channels);
-    const counts = new Uint32Array(dw * dh * channels);
-    for (let y = 0; y < height; y++) {
-        const rowBase = Math.floor(y / factor) * dw;
-        for (let x = 0; x < width; x++) {
-            const o = (rowBase + Math.floor(x / factor)) * channels;
-            const s = (y * width + x) * channels;
+    const scale = maxDim / longest;
+    const dw = Math.max(1, Math.round(width * scale));
+    const dh = Math.max(1, Math.round(height * scale));
+    const out = new Float32Array(dw * dh * channels);
+
+    for (let dy = 0; dy < dh; dy++) {
+        const y0 = Math.floor((dy * height) / dh);
+        const y1 = Math.max(y0 + 1, Math.min(height, Math.ceil(((dy + 1) * height) / dh)));
+        for (let dx = 0; dx < dw; dx++) {
+            const x0 = Math.floor((dx * width) / dw);
+            const x1 = Math.max(x0 + 1, Math.min(width, Math.ceil(((dx + 1) * width) / dw)));
+            const o = (dy * dw + dx) * channels;
             for (let c = 0; c < channels; c++) {
-                const v = data[s + c];
-                if (v !== v) continue;
-                sums[o + c] += v;
-                counts[o + c]++;
+                let sum = 0;
+                let count = 0;
+                for (let y = y0; y < y1; y++) {
+                    const rowOffset = y * width;
+                    for (let x = x0; x < x1; x++) {
+                        const v = data[(rowOffset + x) * channels + c];
+                        if (v !== v) continue;
+                        sum += v;
+                        count++;
+                    }
+                }
+                out[o + c] = count ? sum / count : NaN;
             }
         }
     }
-    const out = new Float32Array(sums.length);
-    for (let i = 0; i < out.length; i++) out[i] = counts[i] ? sums[i] / counts[i] : NaN;
     return { data: out, width: dw, height: dh };
 }
 
@@ -52,7 +65,8 @@ export function renderImagePng(image: TRImage, options: DisplayOptions): { png: 
     const [lo, hi] = resolveInterval(image, options.interval, options.intervalOptions);
     const span = hi - lo;
     const fn = stretchFn(options.stretch, options.gamma);
-    const src = downsample(image, Math.max(16, options.maxDim));
+    const targetMaxDim = options.maxDim > 0 ? Math.max(16, options.maxDim) : 0;
+    const src = downsample(image, targetMaxDim);
 
     const { channels, model } = image;
     const color = modelIsColor(model);
@@ -105,10 +119,11 @@ export function renderImagePng(image: TRImage, options: DisplayOptions): { png: 
 export function renderImageSvg(image: TRImage, options: DisplayOptions): string {
     const { png, width, height } = renderImagePng(image, options);
     const href = `data:image/png;base64,${toBase64(png)}`;
+    const rendering = options.rendering ?? 'auto';
     return (
-        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-        `width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-        `<image href="${href}" x="0" y="0" width="${width}" height="${height}" style="image-rendering:pixelated"/>` +
+        `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' ` +
+        `width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'>` +
+        `<image href='${href}' x='0' y='0' width='${width}' height='${height}' style='image-rendering:${rendering}'/>` +
         `</svg>`
     );
 }
