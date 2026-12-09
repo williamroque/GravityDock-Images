@@ -122,6 +122,6 @@ export class ShowImageNode extends RenderNode {
         if (!isImage(rawImage)) return {};
 
         const renderData = renderImagePreview(rawImage, renderOptions);
-        return { Render: renderData, ...renderData };
+        return { Render: renderData };
     }
 }

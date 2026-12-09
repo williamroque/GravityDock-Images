@@ -2,6 +2,7 @@ import type { GravityDockAPI } from '@gravitydock/types';
 import { registerBuiltinCodecs } from './codecs';
 import { initRuntime } from './runtime';
 import { unwrapInputs, wrapOutputs } from './transport';
+import { renderImageTile } from './interop/svgView';
 import { ReadImageNode } from './nodes/io/ReadImageNode';
 import { WriteImageNode } from './nodes/io/WriteImageNode';
 import { ImageInfoNode } from './nodes/io/ImageInfoNode';
@@ -87,6 +88,11 @@ gravityDock.registerThemeSections(ImageThemeSections);
 gravityDock.onEvaluateNode(async ({ typeId, inputs, properties }) => {
     if (typeId === 'images.__resolveRef') {
         return { Image: unwrapInputs(inputs?.Image) };
+    }
+    if (typeId === 'images.__renderTile') {
+        const img = unwrapInputs(inputs?.Image);
+        if (!img) return { empty: true };
+        return renderImageTile(img as any, properties as any);
     }
     const node = nodes.find(n => n.typeId === typeId);
     if (!node) {
