@@ -10,7 +10,7 @@
     "dev": "npm run build -- --watch"
   },
   "devDependencies": {
-    "@gravitydock/types": "file:../types",
+    "@gravitydock/types": "^1.6.0",
     "adm-zip": "^0.5.10",
     "esbuild": "^0.25.0",
     "typescript": "^5.7.3"
@@ -20,5 +20,10 @@
     "fflate": "^0.8.2",
     "fitsjs-ng": "^1.0.2",
     "uqr": "^0.1.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/williamroque/GravityDock-Images.git"
   }
 }

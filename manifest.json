@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "description": "Read, transform, analyze, compose, and export raster images and vector SVG graphics, including FITS.",
   "main": "dist/index.js",
-  "permissions": ["fs:read", "fs:write"],
+  "permissions": [
+    "fs:read",
+    "fs:write"
+  ],
   "settings": [
     {
       "id": "maxPixels",
@@ -20,5 +23,8 @@
       "default": 2048,
       "description": "Least recently used images are evicted beyond this budget and recomputed on demand."
     }
-  ]
+  ],
+  "author": "Gravity Dock",
+  "license": "MIT",
+  "minAppVersion": "1.1.0"
 }
