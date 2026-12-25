@@ -4,16 +4,15 @@
   "description": "Gravity Dock Images package",
   "main": "dist/index.js",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --outfile=dist/index.js --platform=browser --format=iife --global-name=__GravityDock_Package --external:@fxpineau/moc-wasm --loader:.wasm=empty",
-    "build:gdpkg": "npm run build && node scripts/build-gdpkg.js",
-    "typecheck": "tsc --noEmit",
-    "dev": "npm run build -- --watch"
+    "dev": "gravity dev",
+    "build": "gravity build",
+    "build:gdpkg": "gravity build",
+    "validate": "gravity validate"
   },
   "devDependencies": {
-    "@gravitydock/types": "^1.6.0",
-    "adm-zip": "^0.5.10",
-    "esbuild": "^0.25.0",
-    "typescript": "^5.7.3"
+    "@gravitydock/types": "^1.7.0",
+    "typescript": "^5.7.3",
+    "@gravitydock/cli": "^1.0.0"
   },
   "dependencies": {
     "fast-png": "^8.0.0",
@@ -25,5 +24,15 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/williamroque/GravityDock-Images.git"
+  },
+  "gravitydock": {
+    "esbuild": {
+      "external": [
+        "@fxpineau/moc-wasm"
+      ],
+      "loader": {
+        ".wasm": "empty"
+      }
+    }
   }
 }
