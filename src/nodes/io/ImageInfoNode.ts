@@ -8,6 +8,7 @@ import { describeImage, isImage } from '../../model/image';
 export class ImageInfoNode extends BaseNode {
     readonly typeId = 'images.info';
     readonly displayName = 'Image Info';
+    readonly description = 'Extracts image metadata, pixel min/max, history, width, height, and channel count.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

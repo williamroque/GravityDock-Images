@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class RotateNode extends BaseNode {
     readonly typeId = 'images.rotate';
     readonly displayName = 'Rotate';
+    readonly description = 'Rotates an image clockwise by 90, 180, or 270 degrees.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

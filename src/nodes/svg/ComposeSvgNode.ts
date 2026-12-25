@@ -35,6 +35,7 @@ function alignOffset(available: number, size: number, axis: 'start' | 'center' |
 export class ComposeSvgNode extends BaseNode {
     readonly typeId = 'images.compose-svg';
     readonly displayName = 'Compose SVG';
+    readonly description = 'Combines multiple SVGs or images using overlay, horizontal, vertical, or grid layouts.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

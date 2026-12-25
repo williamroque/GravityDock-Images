@@ -7,6 +7,7 @@ import { extractSvgString, parseSvgDocument, resolveDimensions } from '../../svg
 export class SvgInfoNode extends BaseNode {
     readonly typeId = 'images.svg-info';
     readonly displayName = 'SVG Info';
+    readonly description = 'Inspects an SVG and outputs its dimensions, viewBox, aspect ratio, and element counts.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

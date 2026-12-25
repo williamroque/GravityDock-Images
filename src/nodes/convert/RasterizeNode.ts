@@ -9,6 +9,7 @@ import { extractSvgString } from '../../svg/svgUtils';
 export class RasterizeNode extends BaseNode {
     readonly typeId = 'images.rasterize';
     readonly displayName = 'Rasterize';
+    readonly description = 'Rasterizes SVG markup, a rendered SVG, or an SVG file into a uint8 image with metadata.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

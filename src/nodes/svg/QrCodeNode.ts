@@ -59,6 +59,7 @@ const LOGO_SHAPES: readonly QrLogoShape[] = ['none', 'square', 'rounded', 'circl
 export class QrCodeNode extends BaseNode {
     readonly typeId = 'images.qr-code';
     readonly displayName = 'QR Code';
+    readonly description = 'Generates a styled QR code as an image and SVG with optional center logo and info table.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

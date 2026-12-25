@@ -15,6 +15,7 @@ const IMAGE_EXTENSIONS = [
 export class ReadImageNode extends ExecuteNode {
     readonly typeId = 'images.read';
     readonly displayName = 'Read Image';
+    readonly description = 'Reads one or more image files into image objects, frame arrays, and a metadata dataframe.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

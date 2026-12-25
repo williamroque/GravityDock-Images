@@ -7,6 +7,7 @@ import { isImage, type PixelDType } from '../../model/image';
 export class ConvertTypeNode extends BaseNode {
     readonly typeId = 'images.convert-type';
     readonly displayName = 'Convert Type';
+    readonly description = 'Converts an image\'s pixel data type with range scaling, min/max normalization, or clamping.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

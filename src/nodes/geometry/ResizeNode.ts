@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class ResizeNode extends BaseNode {
     readonly typeId = 'images.resize';
     readonly displayName = 'Resize';
+    readonly description = 'Resizes an image with bilinear interpolation, preserving aspect ratio when one dimension is 0.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

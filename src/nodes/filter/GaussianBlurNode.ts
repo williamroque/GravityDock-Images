@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class GaussianBlurNode extends BaseNode {
     readonly typeId = 'images.gaussian-blur';
     readonly displayName = 'Gaussian Blur';
+    readonly description = 'Applies a Gaussian blur filter to an image using the configured sigma radius.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

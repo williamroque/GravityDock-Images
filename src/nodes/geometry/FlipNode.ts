@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class FlipNode extends BaseNode {
     readonly typeId = 'images.flip';
     readonly displayName = 'Flip';
+    readonly description = 'Flips an image horizontally or vertically.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

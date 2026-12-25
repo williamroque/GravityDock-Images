@@ -8,6 +8,7 @@ import { parseSvgDocument, resolveDimensions } from '../../svg/svgUtils';
 export class ReadSvgNode extends ExecuteNode {
     readonly typeId = 'images.read-svg';
     readonly displayName = 'Read SVG';
+    readonly description = 'Reads an SVG file from disk and outputs its markup, render data, path, and metadata.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

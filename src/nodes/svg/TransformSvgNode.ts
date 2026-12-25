@@ -13,6 +13,7 @@ import {
 export class TransformSvgNode extends BaseNode {
     readonly typeId = 'images.transform-svg';
     readonly displayName = 'Transform SVG';
+    readonly description = 'Transforms an SVG by scaling, rotating, padding, resizing, or overriding its viewBox.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

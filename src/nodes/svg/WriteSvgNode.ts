@@ -8,6 +8,7 @@ import { extractSvgString, formatSvg } from '../../svg/svgUtils';
 export class WriteSvgNode extends ExecuteNode {
     readonly typeId = 'images.write-svg';
     readonly displayName = 'Write SVG';
+    readonly description = 'Writes SVG markup to disk with raw, pretty-printed, or minified formatting.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

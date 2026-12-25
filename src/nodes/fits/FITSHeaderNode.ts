@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class FITSHeaderNode extends BaseNode {
     readonly typeId = 'images.fits-header';
     readonly displayName = 'FITS Header';
+    readonly description = 'Extracts FITS header keyword cards from an image into a dataframe.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

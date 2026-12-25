@@ -8,6 +8,7 @@ import { readBytes } from '../../io/files';
 export class FITSTableNode extends ExecuteNode {
     readonly typeId = 'images.fits-table';
     readonly displayName = 'FITS Table to Dataframe';
+    readonly description = 'Reads a TABLE or BINTABLE HDU from a FITS file into a dataframe.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

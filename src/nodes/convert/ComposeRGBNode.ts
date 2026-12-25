@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class ComposeRGBNode extends BaseNode {
     readonly typeId = 'images.compose-rgb';
     readonly displayName = 'Compose RGB';
+    readonly description = 'Combines red, green, blue, and optional alpha images into a single color image using linear or Lupton asinh mode.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

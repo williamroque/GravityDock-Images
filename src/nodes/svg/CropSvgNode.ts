@@ -13,6 +13,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export class CropSvgNode extends BaseNode {
     readonly typeId = 'images.crop-svg';
     readonly displayName = 'Crop SVG';
+    readonly description = 'Crops an SVG\'s viewBox by pixel or percentage coordinates with optional overflow clipping.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

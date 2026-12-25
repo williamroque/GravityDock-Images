@@ -8,6 +8,7 @@ import { createImage, isImage, type TRImage } from '../../model/image';
 export class MontageNode extends BaseNode {
     readonly typeId = 'images.montage';
     readonly displayName = 'Montage';
+    readonly description = 'Arranges an array of images into a single padded grid montage with a layout info dataframe.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

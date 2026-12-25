@@ -10,6 +10,7 @@ import { isImage } from '../../model/image';
 export class ImageToSvgNode extends BaseNode {
     readonly typeId = 'images.image-to-svg';
     readonly displayName = 'Image to SVG';
+    readonly description = 'Embeds a raster image inside an SVG wrapper as base64-encoded PNG or WebP.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

@@ -14,6 +14,7 @@ import {
 export class StretchNode extends BaseNode {
     readonly typeId = 'images.stretch';
     readonly displayName = 'Stretch';
+    readonly description = 'Applies a tonal stretch curve (linear, sqrt, log, asinh, gamma, soft-knee, or smoothstep) to an image.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

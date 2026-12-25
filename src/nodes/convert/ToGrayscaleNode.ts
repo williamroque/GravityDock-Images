@@ -7,6 +7,7 @@ import { isImage } from '../../model/image';
 export class ToGrayscaleNode extends BaseNode {
     readonly typeId = 'images.to-grayscale';
     readonly displayName = 'To Grayscale';
+    readonly description = 'Converts a color or multi-channel image to single-channel grayscale.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

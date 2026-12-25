@@ -8,6 +8,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class ColormapNode extends BaseNode {
     readonly typeId = 'images.colormap';
     readonly displayName = 'Colormap';
+    readonly description = 'Maps image intensity values through a colormap with optional pre-stretch and interval scaling.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

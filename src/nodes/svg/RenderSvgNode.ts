@@ -14,6 +14,7 @@ import {
 export class RenderSvgNode extends RenderNode {
     readonly typeId = 'images.render-svg';
     readonly displayName = 'Render SVG';
+    readonly description = 'Renders SVG markup or a file with background, fit mode, and optional CSS variable resolution.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

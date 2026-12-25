@@ -8,6 +8,7 @@ import { isImage } from '../../model/image';
 export class ShowImageNode extends RenderNode {
     readonly typeId = 'images.show';
     readonly displayName = 'Show Image';
+    readonly description = 'Renders an image or image array with configurable stretch, interval, gamma, and colormap preview options.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

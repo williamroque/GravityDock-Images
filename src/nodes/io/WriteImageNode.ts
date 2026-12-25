@@ -10,6 +10,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class WriteImageNode extends ExecuteNode {
     readonly typeId = 'images.write';
     readonly displayName = 'Write Image';
+    readonly description = 'Encodes and writes one or more images to disk as PNG, JPEG, WebP, or FITS.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

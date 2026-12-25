@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class CropNode extends BaseNode {
     readonly typeId = 'images.crop';
     readonly displayName = 'Crop';
+    readonly description = 'Crops an image to a rectangular region defined by X, Y, width, and height.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

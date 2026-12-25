@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class CLAHENode extends BaseNode {
     readonly typeId = 'images.clahe';
     readonly displayName = 'CLAHE';
+    readonly description = 'Enhances local image contrast using Contrast Limited Adaptive Histogram Equalization.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

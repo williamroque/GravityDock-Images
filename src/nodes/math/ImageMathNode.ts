@@ -7,6 +7,7 @@ import { isImage, type TRImage } from '../../model/image';
 export class ImageMathNode extends BaseNode {
     readonly typeId = 'images.math';
     readonly displayName = 'Image Math';
+    readonly description = 'Performs pixel-wise arithmetic, thresholds, clamping, inversion, or NaN sanitization on images.';
     readonly category = ImagesCategory;
     readonly visible = true;
 

@@ -176,6 +176,7 @@ function buildOverlaySvg(
 export class AnnotateImageNode extends BaseNode {
     readonly typeId = 'images.annotate';
     readonly displayName = 'Annotate Image';
+    readonly description = 'Overlays styled text annotations onto an image at a chosen corner or edge position.';
     readonly category = ImagesCategory;
     readonly visible = true;
 
