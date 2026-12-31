@@ -18,6 +18,7 @@ export class ReadImageNode extends ExecuteNode {
     readonly description = 'Reads one or more image files into image objects, frame arrays, and a metadata dataframe.';
     readonly category = ImagesCategory;
     readonly visible = true;
+    readonly hydrationPolicy = 'lazy' as const;
 
     readonly inputs: InputDefinition[] = [
         { name: 'Path', acceptsType: ['core:path', 'core:string'] }

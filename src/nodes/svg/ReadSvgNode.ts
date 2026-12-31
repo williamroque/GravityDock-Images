@@ -11,6 +11,7 @@ export class ReadSvgNode extends ExecuteNode {
     readonly description = 'Reads an SVG file from disk and outputs its markup, render data, path, and metadata.';
     readonly category = ImagesCategory;
     readonly visible = true;
+    readonly hydrationPolicy = 'lazy' as const;
 
     readonly inputs: InputDefinition[] = [
         { name: 'Path', acceptsType: ['core:path', 'core:string'] }

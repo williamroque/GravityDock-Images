@@ -1,8 +1,9 @@
+import { StaleRefError } from '@gravitydock/types';
 import type { ImageRef, TRImage } from './image';
 
-export class StaleImageError extends Error {
-    constructor() {
-        super('Image data is no longer available. Re-run the node that produced it.');
+export class StaleImageError extends StaleRefError {
+    constructor(refId?: string) {
+        super(refId, 'Image data is no longer available. Re-run the node that produced it.');
         this.name = 'StaleImageError';
     }
 }
@@ -41,6 +42,8 @@ class ImageStore {
             this.evict(id);
         }
         return {
+            __gdRef: 1,
+            kind: 'core:image',
             __imageRef: 1,
             id,
             epoch: this.epoch,
@@ -48,23 +51,27 @@ class ImageStore {
             height: image.height,
             channels: image.channels,
             model: image.model,
-            dtype: image.dtype
+            dtype: image.dtype,
+            approxBytes: image.data.byteLength
         };
     }
 
     get(ref: ImageRef): TRImage {
-        if (ref.epoch !== this.epoch) throw new StaleImageError();
+        if (ref.epoch !== this.epoch) throw new StaleImageError(ref?.id);
         const entry = this.entries.get(ref.id);
-        if (!entry) throw new StaleImageError();
+        if (!entry) throw new StaleImageError(ref?.id);
         this.touch(ref.id);
         return entry.image;
     }
 
-    release(id: string): void {
-        const entry = this.entries.get(id);
-        if (!entry) return;
-        this.entries.delete(id);
-        this.usedBytes -= entry.bytes;
+    release(ids: string | string[]): void {
+        const list = Array.isArray(ids) ? ids : [ids];
+        for (const id of list) {
+            const entry = this.entries.get(id);
+            if (!entry) continue;
+            this.entries.delete(id);
+            this.usedBytes -= entry.bytes;
+        }
     }
 
     stats(): { count: number; usedMB: number; budgetMB: number } {

@@ -1,4 +1,5 @@
-import type { GravityDockAPI } from '@gravitydock/types';
+import type { GravityDockAPI, ImageRef } from '@gravitydock/types';
+import { imageStore } from './model/store';
 import { registerBuiltinCodecs } from './codecs';
 import { initRuntime } from './runtime';
 import { unwrapInputs, wrapOutputs } from './transport';
@@ -86,21 +87,43 @@ const serializableNodes = nodes.map(n => ({
     outputs: n.outputs,
     properties: n.properties,
     dynamicInputs: n.dynamicInputs,
-    dynamicOutputs: n.dynamicOutputs
+    dynamicOutputs: n.dynamicOutputs,
+    hydrationPolicy: (n as any).hydrationPolicy,
+    cacheKey: (n as any).cacheKey
 }));
 
 gravityDock.registerNodes(serializableNodes);
 gravityDock.registerThemeSections(ImageThemeSections);
 
+gravityDock.registerRefProvider?.({
+    resolve: async (ref) => {
+        return imageStore.get(ref as ImageRef);
+    },
+    toClipboard: async (ref) => {
+        const img = imageStore.get(ref as ImageRef);
+        return {
+            imageBitmap: {
+                width: img.width,
+                height: img.height,
+                channels: img.channels,
+                dtype: img.dtype,
+                data: img.data
+            }
+        };
+    },
+    release: (ids) => {
+        imageStore.release(ids);
+    },
+    action: async (action, ref, params) => {
+        if (action === 'renderTile') {
+            const img = imageStore.get(ref as ImageRef);
+            return renderImageTile(img as any, params as any);
+        }
+        throw new Error(`Unsupported image ref action: ${action}`);
+    }
+});
+
 gravityDock.onEvaluateNode(async ({ typeId, inputs, properties }) => {
-    if (typeId === 'images.__resolveRef') {
-        return { Image: unwrapInputs(inputs?.Image) };
-    }
-    if (typeId === 'images.__renderTile') {
-        const img = unwrapInputs(inputs?.Image);
-        if (!img) return { empty: true };
-        return renderImageTile(img as any, properties as any);
-    }
     const node = nodes.find(n => n.typeId === typeId);
     if (!node) {
         throw new Error(`Unknown node type: ${typeId}`);
